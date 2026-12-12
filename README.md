@@ -12,10 +12,10 @@ Host the folder on any free static host with HTTPS (GitHub Pages, Netlify, Cloud
 open the link in Chrome on your phone, then use "Add to Home screen".
 
 ## Files
-- `js/rules.js`: what counts as bad, caution or good. Edit to change the flags.
-- `js/swaps.js`: hand-picked healthier swaps per food type. Add your own.
-- `js/analyze.js`: splits the ingredient list, finds INS/E numbers, works out the score.
-- `js/api.js`: data sources (your own added products, then Open Food Facts). New sources go in the `sources` list.
-- `js/app.js`: screens, scanner, label photo reader.
+- `rules.js`: what counts as bad, caution or good. Edit to change the flags.
+- `swaps.js`: hand-picked healthier swaps per food type. Add your own.
+- `analyze.js`: splits the ingredient list, finds INS/E numbers, works out the score.
+- `api.js`: data sources (your own added products, then Open Food Facts). New sources go in the `sources` list.
+- `app.js`: screens, scanner, label photo reader.
 
 Product data: Open Food Facts (ODbL). Scores are an estimate, not medical advice.

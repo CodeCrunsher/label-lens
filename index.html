@@ -7,8 +7,8 @@
 <meta name="description" content="Scan a food barcode to see its ingredients, what to avoid, and healthier Indian alternatives.">
 <meta name="theme-color" content="#16402b">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="styles.css">
@@ -22,7 +22,7 @@
   </nav>
 </header>
 
-<main id="view"></main>
+<main id="view"><p class="loading">Loading… If this message stays, some app files are missing: every file (app.js, api.js, ai.js, analyze.js, rules.js, swaps.js, store.js and the rest) must sit next to index.html.</p></main>
 
 <div id="scanner" hidden>
   <video id="cam" playsinline muted></video>
@@ -37,6 +37,6 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
