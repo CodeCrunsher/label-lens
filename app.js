@@ -1,6 +1,6 @@
 import { analyse, extractIngredientsFromOcr } from './analyze.js';
 import { lookup, lookupWeb, searchByName, alternatives, saveMine, store } from './api.js';
-import { hasAI, hasVision, aiSettings, readLabel, testKeys, toProduct, keysFromText } from './ai.js';
+import { hasAI, hasVision, readLabel, toProduct, familyCode, setFamilyCode, ping } from './ai.js';
 import { swapsFor } from './swaps.js';
 import { ALLERGENS } from './rules.js';
 
@@ -173,7 +173,7 @@ function notFound(code, err) {
     <p class="muted">Barcode ${esc(code)} isn't in the open database${hasAI() ? ' and a web search by barcode found nothing' : ''}.${err ? ` (${esc(err)})` : ''}</p>
     ${hasAI() ? `<form class="find" id="nameSearch" style="margin:16px 0 4px"><input id="hint" placeholder="Type the product name, e.g. Slurrp Farm millet noodles" aria-label="Product name" style="border:1px solid var(--line)"><button>Search web</button></form>
       <p class="small muted">Searching with the name usually works when the barcode alone doesn't.</p>`
-    : `<p class="small muted">Tip: turn on free web search in <a href="#/settings">My filters</a> to look up missing products automatically.</p>`}
+    : `<p class="small muted">Tip: enter your family code in <a href="#/settings">My filters</a> to look up missing products on the web automatically.</p>`}
     <div class="actions" style="justify-content:center"><a class="btn sun" href="#/add/${esc(code)}">Add from label photo</a><button class="btn ghost" data-go="home">Back</button></div>
   </div>`;
   const f = $('#nameSearch');
@@ -234,43 +234,27 @@ function showSettings() {
       <div class="actions"><button class="btn">Save</button><button type="button" class="btn ghost" id="clr">Clear scan history</button></div>
     </form></section>
 
-    <section class="sec"><h2>Web search and label reading</h2>
-      <p class="muted">When a product isn't in the open database, the app searches brand sites and Indian shops for its label. It uses free AI keys that stay on this phone only.</p>
-      <ul class="small steps"><li><b>Groq key</b> (console.groq.com/keys): does the web search.</li><li><b>Gemini key</b> (aistudio.google.com/apikey): reads label photos accurately.</li></ul>
-      <form class="form" id="aif">
-        <label class="btn ghost" style="cursor:pointer">Load keys from a file<input type="file" accept=".env,.txt,text/plain" id="keyFile" hidden></label>
-        <label>Groq API key<input name="groq" type="password" autocomplete="off" spellcheck="false" value="${esc(aiSettings().groq)}" placeholder="gsk_…"></label>
-        <label>Gemini API key<input name="key" type="password" autocomplete="off" spellcheck="false" value="${esc(aiSettings().key)}" placeholder="Paste key"></label>
-        <details><summary class="muted small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Advanced</summary>
-          <div class="grid2"><label>Gemini model<input name="model" value="${esc(aiSettings().model)}"></label>
-          <label>Groq model<input name="groqModel" value="${esc(aiSettings().groqModel)}"></label></div>
-          <p class="small muted">Change only if a provider retires a model.</p></details>
-        <div class="actions"><button class="btn">Save keys</button><button type="button" class="btn ghost" id="tk">Test keys</button></div>
-        <p class="small muted" id="tkOut"></p>
+    <section class="sec"><h2>Family code</h2>
+      <p class="muted">Your family code turns on web search for missing products, reading label photos, and the shared family library. Ask whoever set up the app for yours.</p>
+      <form class="form" id="fcf">
+        <label>Family code<input name="fc" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(familyCode())}" placeholder="e.g. mango-1234-tulsi"></label>
+        <div class="actions"><button class="btn">Save and check</button></div>
+        <p class="small muted" id="fcOut"></p>
       </form></section>
 
     <section class="sec"><h2>Your library</h2>
-      <p class="muted"><b>${Object.keys(store.get('ll.mine', {})).length}</b> products added from the web or label photos, saved on this phone. Back them up now and then so a phone change doesn't lose them.</p>
+      <p class="muted"><b>${Object.keys(store.get('ll.mine', {})).length}</b> products you have looked up from the web or label photos (they are also shared in the family library). Back them up now and then.</p>
       <div class="actions"><button class="btn ghost" id="exp">Download backup</button><label class="btn ghost">Restore backup<input type="file" accept="application/json,.json" id="imp" hidden></label></div>
     </section>`;
-  const saveAI = () => {
-    const f = $('#aif');
-    store.set('ll.ai', { key: f.key.value.trim(), groq: f.groq.value.trim(), model: f.model.value.trim(), groqModel: f.groqModel.value.trim() });
+  const check = async () => {
+    const out = $('#fcOut');
+    if (!familyCode()) { out.textContent = 'No code saved.'; return; }
+    out.textContent = 'Checking…';
+    try { const r = await ping(); out.textContent = `Working. Signed in as ${r.name}: ${r.used} of ${r.limit} lookups used today.`; }
+    catch (e) { out.textContent = e.message; }
   };
-  $('#aif').onsubmit = (e) => { e.preventDefault(); saveAI(); toast('Keys saved on this phone'); };
-  $('#keyFile').onchange = async (e) => {
-    const k = keysFromText(await e.target.files[0].text());
-    e.target.value = '';
-    const f = $('#aif');
-    if (k.groq) f.groq.value = k.groq;
-    if (k.key) f.key.value = k.key;
-    if (!k.groq && !k.key) return toast('No GROQ_API_KEY or GEMINI_KEYS line in that file');
-    saveAI(); toast('Keys loaded');
-  };
-  $('#tk').onclick = async () => {
-    saveAI(); $('#tkOut').textContent = 'Testing…';
-    $('#tkOut').textContent = await testKeys();
-  };
+  $('#fcf').onsubmit = (e) => { e.preventDefault(); setFamilyCode(e.target.fc.value); check(); };
+  if (familyCode()) check();
   $('#exp').onclick = () => {
     const blob = new Blob([JSON.stringify({ app: 'label-lens', v: 1, mine: store.get('ll.mine', {}), history: store.get('ll.history', []), prefs: store.get('ll.prefs', {}) })], { type: 'application/json' });
     const a = document.createElement('a');
@@ -374,8 +358,8 @@ async function showAdd(code) {
     };
     delete product._source; delete product._sourceId; delete product._web; delete product._confidence; delete product._webError;
     if (f.dataset.cats && !(product.categories_tags || []).length) product.categories_tags = JSON.parse(f.dataset.cats);
-    saveMine(product);
-    toast('Saved on this phone');
+    saveMine(product, { share: true });
+    toast('Saved to the family library');
     go('#/p/' + product.code);
   };
 }

@@ -1,6 +1,6 @@
 import { analyse } from './analyze.js';
 import { store } from './store.js';
-import { webLookup, hasAI } from './ai.js';
+import { webLookup, hasAI, libraryGet, librarySave } from './ai.js';
 
 const OFF = 'https://world.openfoodfacts.org';
 const FIELDS = [
@@ -30,6 +30,10 @@ const sources = [
     async lookup(code) { return store.get('ll.mine', {})[code] || null; },
   },
   {
+    id: 'family', label: 'Family library',
+    async lookup(code) { return libraryGet(code); },
+  },
+  {
     id: 'off', label: 'Open Food Facts',
     async lookup(code) {
       const tries = [code];
@@ -45,7 +49,7 @@ const sources = [
 
 const hasIng = (p) => !!(p && (p.ingredients_text || p.ingredients_text_en || '').trim());
 
-// Ask Gemini to search the web. Results are saved on this phone so each product is looked up once.
+// Ask the family server to search the web. It saves results in the family library; we keep a copy on this phone.
 export async function lookupWeb(code, hint = '') {
   const p = await webLookup(code, hint);
   if (!p) return null;
@@ -119,8 +123,9 @@ export async function alternatives(product, prefs) {
 }
 
 // Products you add from a label photo are kept on this phone.
-export function saveMine(product) {
+export function saveMine(product, { share = false } = {}) {
   if (!product._added) product._added = Date.now();
+  if (share) librarySave(product);
   const all = store.get('ll.mine', {});
   all[product.code] = product;
   store.set('ll.mine', all);
