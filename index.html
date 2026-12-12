@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Label Lens</title>
+<meta name="description" content="Scan a food barcode to see its ingredients, what to avoid, and healthier Indian alternatives.">
+<meta name="theme-color" content="#16402b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <button class="brand" data-go="home" aria-label="Home">Label Lens</button>
+  <nav>
+    <button data-go="history">History</button>
+    <button data-go="settings">My filters</button>
+  </nav>
+</header>
+
+<main id="view"></main>
+
+<div id="scanner" hidden>
+  <video id="cam" playsinline muted></video>
+  <div class="frame"><span></span></div>
+  <p class="scan-hint" id="scanHint">Point the camera at the barcode</p>
+  <div class="scan-actions">
+    <label class="btn ghost">Scan from photo<input type="file" accept="image/*" id="scanFile" hidden></label>
+    <button class="btn" id="scanClose">Close</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
